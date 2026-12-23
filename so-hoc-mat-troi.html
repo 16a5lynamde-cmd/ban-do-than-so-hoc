@@ -124,7 +124,7 @@ function run(){
     ['Nội cảm', rep.length?rep.join(', '):'—'],
     ['Năng lực tiếp cận', reduce(sumVals(givenLetters))],
     ['Chỉ số trí tuệ', reduce(sumVals(givenVowels))],
-    ['Cân bằng', reduce(words.reduce((a,w)=>a+PYTH[w[0]],0))],
+    ['Cân bằng', single(words.reduce((a,w)=>a+PYTH[w[0]],0))],
   ];
   const outer=[
     ['Tương tác', reduce(sumVals(cons))],
