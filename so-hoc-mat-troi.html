@@ -114,8 +114,7 @@ function run(){
   // Nội cảm: các số xuất hiện từ 2 lần trở lên trong họ tên
   const cnt={};
   letters.forEach(c=>{const v=PYTH[c];cnt[v]=(cnt[v]||0)+1;});
-  const mx=Math.max(...Object.values(cnt));
-  const rep=mx>=2?Object.keys(cnt).filter(k=>cnt[k]===mx).map(Number).sort((a,b)=>a-b):[];
+  const rep=Object.keys(cnt).filter(k=>cnt[k]>=2).map(Number).sort((a,b)=>a-b);
 
   const dateStr=pad(D)+pad(M)+String(Y);
   const LP=reduce(dsum(dateStr));                 // Đường đời
