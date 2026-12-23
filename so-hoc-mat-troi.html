@@ -62,6 +62,8 @@ const PYTH={A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,I:9,J:1,K:2,L:3,M:4,N:5,O:6,P:7,Q:8,
 const VOWELS='AEIOU';   // Y tính là phụ âm (đã kiểm tra với báo cáo mẫu)
 
 function pad(n){return String(n).padStart(2,'0');}
+const MASTER_FMT={11:'11/2',22:'22/4',33:'33/6',44:'44/8'};
+function fmt(n){return MASTER_FMT[n]??n;}
 function dsum(s){return String(s).split('').reduce((a,c)=>a+(+c||0),0);}
 function single(n){while(n>9)n=dsum(n);return n;}
 // Giữ số Master 11, 22, 33, 44 khi rút gọn tổng
@@ -82,7 +84,7 @@ function labelBlock(title, rows){
   let h=`<h3>${title}</h3><table><tr><th>Chỉ số</th><th style="width:90px;text-align:center">Số</th><th>Luận giải</th></tr>`;
   for(const [label,num] of rows){
     const txt=(MEANINGS[label]&&MEANINGS[label][num])||'';
-    h+=`<tr><td>${label}</td><td class="n">${num}</td><td>${txt}</td></tr>`;
+    h+=`<tr><td>${label}</td><td class="n">${fmt(num)}</td><td>${txt}</td></tr>`;
   }
   return h+'</table>';
 }
@@ -112,7 +114,8 @@ function run(){
   // Nội cảm: các số xuất hiện từ 2 lần trở lên trong họ tên
   const cnt={};
   letters.forEach(c=>{const v=PYTH[c];cnt[v]=(cnt[v]||0)+1;});
-  const rep=Object.keys(cnt).filter(k=>cnt[k]>=2).map(Number).sort((a,b)=>a-b);
+  const mx=Math.max(...Object.values(cnt));
+  const rep=mx>=2?Object.keys(cnt).filter(k=>cnt[k]===mx).map(Number).sort((a,b)=>a-b):[];
 
   const dateStr=pad(D)+pad(M)+String(Y);
   const LP=reduce(dsum(dateStr));                 // Đường đời
@@ -124,7 +127,7 @@ function run(){
     ['Nội cảm', rep.length?rep.join(', '):'—'],
     ['Năng lực tiếp cận', reduce(sumVals(givenLetters))],
     ['Chỉ số trí tuệ', reduce(sumVals(givenVowels))],
-    ['Cân bằng', single(words.reduce((a,w)=>a+PYTH[w[0]],0))],
+    ['Cân bằng', reduce(words.reduce((a,w)=>a+PYTH[w[0]],0))],
   ];
   const outer=[
     ['Tương tác', reduce(sumVals(cons))],
@@ -167,7 +170,7 @@ function run(){
     const y=sy+Math.floor(idx/12);
     const py=personalYear(D,M,y);
     const mn=reduce(py+m);
-    monthRows+=`<tr><td>${pad(m)}/${y}</td><td>${py}</td><td class="n">${mn}</td></tr>`;
+    monthRows+=`<tr><td>${pad(m)}/${y}</td><td>${fmt(py)}</td><td class="n">${fmt(mn)}</td></tr>`;
   }
   const pyStart=personalYear(D,M,sy);
 
@@ -195,11 +198,11 @@ function run(){
 
   <h3>Đỉnh cao chặng đường đời (4 đỉnh)</h3>
   <table><tr><th>Đỉnh</th><th>Năm (tuổi)</th><th style="width:90px;text-align:center">Số</th></tr>
-  ${pinnacles.map(s=>`<tr><td>${s[0]}</td><td>${s[1]} (${s[1]-Y} tuổi)</td><td class="n">${s[2]}</td></tr>`).join('')}
+  ${pinnacles.map(s=>`<tr><td>${s[0]}</td><td>${s[1]} (${s[1]-Y} tuổi)</td><td class="n">${fmt(s[2])}</td></tr>`).join('')}
   </table>
 
   <h3>Năm cá nhân & tháng cá nhân</h3>
-  <p style="font-size:14px"><b>Năm cá nhân ${sy}:</b> <span style="font-size:18px;font-weight:bold">${pyStart}</span></p>
+  <p style="font-size:14px"><b>Năm cá nhân ${sy}:</b> <span style="font-size:18px;font-weight:bold">${fmt(pyStart)}</span></p>
   <table><tr><th>Tháng</th><th>Năm cá nhân</th><th style="width:90px;text-align:center">Tháng cá nhân</th></tr>
   ${monthRows}
   </table>
